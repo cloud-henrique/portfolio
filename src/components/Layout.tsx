@@ -1,64 +1,50 @@
 'use client'
 
 import { ReactNode, useEffect, useState } from 'react'
-import { useTheme } from 'next-themes'
 import { Footer, HamburguerMenu, Header, MobileHeader } from '@/components'
+import type { SiteContent } from '@/data/profile'
 
 interface LayoutProps {
+  nav: SiteContent['nav']
+  footer: string
   children: ReactNode
 }
 
-export function Layout({ children }: LayoutProps) {
-  const [mounted, setMounted] = useState(false)
+export function Layout({ nav, footer, children }: LayoutProps) {
   const [openMobileMenu, setOpenMobileMenu] = useState(false)
 
-  const { systemTheme, theme, setTheme } = useTheme()
-
-  const currentTheme = theme === 'system' ? systemTheme : theme
-
-  const toggleTheme = () => (currentTheme === 'dark' ? setTheme('light') : setTheme('dark'))
-
-  // Guard de hidratação do next-themes: o tema só é conhecível no cliente, então
-  // o primeiro render precisa sair vazio para não divergir do HTML do servidor.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true)
-  }, [])
-
-  useEffect(() => {
-    if (openMobileMenu) {
-      document.body.style.overflowY = 'hidden'
-    } else {
-      document.body.style.overflowY = ''
-    }
+    document.body.style.overflowY = openMobileMenu ? 'hidden' : ''
 
     return () => {
       document.body.style.overflowY = ''
     }
   }, [openMobileMenu])
 
-  if (!mounted) return null
-
   return (
     <>
-      <Header toggleTheme={toggleTheme} isDarkTheme={currentTheme === 'dark'} />
+      <a
+        href='#main'
+        className='sr-only z-[70] rounded-md bg-primary-700 px-4 py-2 text-gray-50 focus:not-sr-only focus:fixed focus:left-4 focus:top-4'
+      >
+        {nav.skipToContent}
+      </a>
 
-      <HamburguerMenu open={openMobileMenu} setOpen={setOpenMobileMenu} />
+      <Header nav={nav} />
 
-      <MobileHeader
-        open={openMobileMenu}
-        toggleTheme={toggleTheme}
-        isDarkTheme={currentTheme === 'dark'}
-        setOpen={setOpenMobileMenu}
-      />
+      <HamburguerMenu open={openMobileMenu} setOpen={setOpenMobileMenu} nav={nav} />
+
+      <MobileHeader open={openMobileMenu} setOpen={setOpenMobileMenu} nav={nav} />
 
       {openMobileMenu && (
-        <div className='fixed inset-0 bg-black/50 z-40 md:hidden' onClick={() => setOpenMobileMenu(false)} />
+        <div className='fixed inset-0 z-40 bg-black/50 md:hidden' onClick={() => setOpenMobileMenu(false)} />
       )}
 
       <div className={openMobileMenu ? 'pointer-events-none' : 'flex-col'}>
-        <main>{children}</main>
-        <Footer />
+        <main id='main' tabIndex={-1} className='focus:outline-none'>
+          {children}
+        </main>
+        <Footer text={footer} />
       </div>
     </>
   )

@@ -1,101 +1,120 @@
 import Image from 'next/image'
-import Link from 'next/link'
-import { ExternalLink } from 'react-feather'
-import { cases } from '@/data/profile'
+import { ArrowUpRight } from 'react-feather'
 import { Badge } from '@/components/ui/Badge'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import type { CaseStudy, SiteContent } from '@/data/profile'
 
-export function CasesSection() {
-  const [featuredCase, ...secondaryCases] = cases
+type CasesContent = SiteContent['cases']
 
+function Label({ children }: { children: React.ReactNode }) {
   return (
-    <section id='cases' className='container mx-auto py-24'>
-      <SectionHeading
-        eyebrow='Cases selecionados'
-        title='O que já construí.'
-        description='Escolhi poucos projetos e dei contexto real pra cada um: o que eu fiz, com o quê e como.'
-      />
+    <p className='text-sm font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400'>{children}</p>
+  )
+}
 
-      <div className='mt-12 grid gap-6 lg:grid-cols-[1.35fr_0.9fr]'>
-        <article className='flex h-full flex-col bg-white p-6 ring-1 ring-gray-200 transition-colors hover:ring-primary-700/40 dark:bg-graphite dark:ring-white/10 dark:hover:ring-primary-300/40 sm:p-8'>
-          <div className='mb-6 flex items-start justify-between gap-4'>
-            <Badge>{featuredCase.status}</Badge>
-            {featuredCase.href && (
-              <Link
-                href={featuredCase.href}
-                target='_blank'
-                rel='noreferrer'
-                aria-label={`Abrir ${featuredCase.title}`}
-                className='text-primary-700 transition-colors hover:text-primary-900 dark:text-primary-300 dark:hover:text-primary-100'
-              >
-                <ExternalLink className='h-5 w-5' />
-              </Link>
-            )}
-          </div>
+function CaseArticle({ item, labels }: { item: CaseStudy; labels: CasesContent }) {
+  return (
+    <article className='bg-white p-6 ring-1 ring-gray-200 dark:bg-graphite dark:ring-white/10 sm:p-8 lg:p-10'>
+      <div className={item.image ? 'grid gap-10 lg:grid-cols-[1fr_17rem] lg:gap-12' : ''}>
+        <div>
+          <Badge>{item.status}</Badge>
+          <h3 className='mt-6 text-3xl font-bold text-gray-950 dark:text-gray-50 md:text-4xl'>{item.title}</h3>
+          <p className='mt-2 text-lg font-medium text-primary-800 dark:text-primary-200'>{item.subtitle}</p>
+          <p className='mt-6 max-w-3xl leading-8 text-gray-700 dark:text-gray-300'>{item.description}</p>
 
-          <h3 className='text-3xl font-bold text-gray-950 dark:text-gray-50 md:text-4xl'>{featuredCase.title}</h3>
-          <p className='mt-2 text-lg font-medium text-gray-800 dark:text-gray-200'>{featuredCase.subtitle}</p>
-          <p className='mt-6 max-w-2xl leading-8 text-gray-700 dark:text-gray-300'>{featuredCase.description}</p>
-          <p className='mt-5 max-w-2xl leading-7 text-gray-700 dark:text-gray-300'>
-            <strong className='text-gray-950 dark:text-gray-50'>Atuação: </strong>
-            {featuredCase.role}
-          </p>
-
-          {featuredCase.image && (
-            <div className='relative mt-8 aspect-[3/1] overflow-hidden border border-primary-700/15 bg-primary-700/5 dark:border-primary-300/15 dark:bg-primary-300/5'>
-              <Image
-                src={featuredCase.image.src}
-                alt={featuredCase.image.alt}
-                fill
-                sizes='(min-width: 1024px) 48vw, 100vw'
-                className='object-cover'
-              />
+          {item.metrics && (
+            <div className='mt-8'>
+              <dl className='grid max-w-xl grid-cols-3 gap-4'>
+                {item.metrics.map(metric => (
+                  <div
+                    key={metric.label}
+                    className='border-l-2 border-primary-700/60 pl-3 dark:border-primary-300/70 sm:pl-4'
+                  >
+                    <dt className='sr-only'>{metric.label}</dt>
+                    <dd>
+                      <span className='block text-2xl font-bold text-gray-950 sm:text-3xl dark:text-gray-50'>
+                        {metric.value}
+                      </span>
+                      <span className='mt-1 block text-sm leading-5 text-gray-600 dark:text-gray-400'>
+                        {metric.label}
+                      </span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {item.metricsNote && <p className='mt-3 text-xs text-gray-500 dark:text-gray-400'>{item.metricsNote}</p>}
             </div>
           )}
 
-          <div className='pt-6'>
-            <p className='text-sm font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400'>
-              Stack aplicada
-            </p>
-            <p className='mt-3 leading-7 text-gray-800 dark:text-gray-200'>{featuredCase.stack.join(' / ')}</p>
+          {item.outcome && (
+            <div className='mt-8 max-w-3xl'>
+              <Label>{labels.outcomeLabel}</Label>
+              <p className='mt-3 leading-7 text-gray-700 dark:text-gray-300'>{item.outcome}</p>
+            </div>
+          )}
+
+          <div className='mt-8 max-w-3xl'>
+            <Label>{labels.roleLabel}</Label>
+            <p className='mt-3 leading-7 text-gray-700 dark:text-gray-300'>{item.role}</p>
           </div>
-        </article>
 
-        <div className='grid gap-6'>
-          {secondaryCases.map(projectCase => (
-            <article
-              key={projectCase.title}
-              className='flex h-full flex-col border-t border-gray-200 py-6 transition-colors hover:border-primary-700/50 dark:border-white/10 dark:hover:border-primary-300/50 lg:first:border-t-0 lg:first:pt-0'
-            >
-              <div className='mb-5 flex items-start justify-between gap-4'>
-                <Badge>{projectCase.status}</Badge>
-                {projectCase.href && (
-                  <Link
-                    href={projectCase.href}
-                    target='_blank'
-                    rel='noreferrer'
-                    aria-label={`Abrir ${projectCase.title}`}
-                    className='text-primary-700 transition hover:text-primary-900 dark:text-primary-300 dark:hover:text-primary-100'
-                  >
-                    <ExternalLink className='h-5 w-5' />
-                  </Link>
-                )}
-              </div>
+          <div className='mt-8'>
+            <Label>{labels.highlightsLabel}</Label>
+            <ul className='mt-4 grid gap-3 text-gray-700 dark:text-gray-300 md:grid-cols-2 md:gap-x-8'>
+              {item.highlights.map(highlight => (
+                <li key={highlight} className='flex gap-3 leading-7'>
+                  <span
+                    aria-hidden
+                    className='mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-700 dark:bg-primary-300'
+                  />
+                  <span>{highlight}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-              <h3 className='text-2xl font-bold text-gray-950 dark:text-gray-50'>{projectCase.title}</h3>
-              <p className='mt-1 font-medium text-primary-800 dark:text-primary-200'>{projectCase.subtitle}</p>
-              <p className='mt-5 leading-7 text-gray-700 dark:text-gray-300'>{projectCase.description}</p>
-              <p className='mt-5 leading-7 text-gray-700 dark:text-gray-300'>
-                <strong className='text-gray-950 dark:text-gray-50'>Atuação: </strong>
-                {projectCase.role}
-              </p>
-
-              <p className='mt-6 text-sm font-medium leading-6 text-gray-800 dark:text-gray-200'>
-                {projectCase.stack.join(' / ')}
-              </p>
-            </article>
-          ))}
+          <div className='mt-8 flex flex-wrap items-end justify-between gap-6'>
+            <div>
+              <Label>{labels.stackLabel}</Label>
+              <p className='mt-3 font-medium leading-7 text-gray-800 dark:text-gray-200'>{item.stack.join(' / ')}</p>
+            </div>
+            {item.href && item.linkLabel && (
+              <a href={item.href} target='_blank' rel='noreferrer' className='btn-secondary'>
+                {item.linkLabel}
+                <ArrowUpRight aria-hidden className='ml-2 h-5 w-5' />
+              </a>
+            )}
+          </div>
         </div>
+
+        {item.image && (
+          <div className='mx-auto w-full max-w-[17rem] self-start lg:sticky lg:top-8'>
+            <div className='overflow-hidden rounded-[2rem] border-8 border-gray-900 bg-gray-900 shadow-xl dark:border-gray-700'>
+              <Image
+                src={item.image.src}
+                alt={item.image.alt}
+                width={item.image.width}
+                height={item.image.height}
+                sizes='272px'
+                className='h-auto w-full'
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}
+
+export function CasesSection({ content }: { content: CasesContent }) {
+  return (
+    <section id='cases' className='container mx-auto py-24'>
+      <SectionHeading eyebrow={content.eyebrow} title={content.title} description={content.description} />
+
+      <div className='mt-12 grid gap-8'>
+        {content.items.map(item => (
+          <CaseArticle key={item.title} item={item} labels={content} />
+        ))}
       </div>
     </section>
   )

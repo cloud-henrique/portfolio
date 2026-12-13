@@ -1,13 +1,8 @@
 import Link from 'next/link'
-import { ArrowRight, Briefcase, Code, Cpu } from 'react-feather'
+import { ArrowRight } from 'react-feather'
+import type { SiteContent } from '@/data/profile'
 
-export function HeroSection() {
-  const signals = [
-    { icon: Briefcase, label: 'Produto e operação' },
-    { icon: Code, label: 'Frontend, backend e dados' },
-    { icon: Cpu, label: 'Automação e IA pragmática' },
-  ]
-
+export function HeroSection({ content }: { content: SiteContent['hero'] }) {
   return (
     <section
       id='hero'
@@ -15,40 +10,43 @@ export function HeroSection() {
     >
       <div className='max-w-4xl'>
         <p className='mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-primary-700 dark:text-primary-300 sm:text-sm'>
-          Fullstack Developer
+          {content.eyebrow}
         </p>
         <h1 className='text-[2.35rem] font-bold leading-[1.08] text-gray-950 dark:text-gray-50 sm:text-5xl md:text-6xl md:leading-tight'>
-          Desenvolvo sistemas web de ponta a ponta, com foco em produto, operação e manutenção real.
+          {content.title}
         </h1>
         <p className='mt-6 max-w-3xl text-base leading-7 text-gray-700 dark:text-gray-300 sm:text-lg md:text-xl md:leading-8'>
-          Fullstack Developer com +4 anos de experiência em Angular, Laravel, Next.js, Docker e automação de workflows.
-          Atuo entre frontend, backend, banco de dados, infraestrutura e integrações.
+          {content.description}
         </p>
 
         <div className='mt-9 flex flex-wrap gap-3 sm:gap-4'>
           <Link href='#cases' className='btn-primary'>
-            Ver cases
-            <ArrowRight className='ml-2 h-5 w-5' />
+            {content.primaryCta}
+            <ArrowRight aria-hidden className='ml-2 h-5 w-5' />
           </Link>
           <Link href='#contact' className='btn-secondary'>
-            Entrar em contato
+            {content.secondaryCta}
           </Link>
         </div>
       </div>
 
       <aside className='border-l-2 border-primary-700/60 pl-5 dark:border-primary-300/70 md:pl-7'>
-        <p className='text-sm font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400'>Atuação</p>
-        <div className='mt-6 grid gap-5'>
-          {signals.map(signal => (
+        <p className='text-sm font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400'>
+          {content.factsTitle}
+        </p>
+        <dl className='mt-6 grid gap-5'>
+          {content.facts.map(fact => (
             <div
-              key={signal.label}
-              className='flex items-start gap-4 border-b border-gray-950/10 pb-5 last:border-b-0 last:pb-0 dark:border-white/10'
+              key={fact.label}
+              className='border-b border-gray-950/10 pb-5 last:border-b-0 last:pb-0 dark:border-white/10'
             >
-              <signal.icon className='mt-0.5 h-5 w-5 shrink-0 text-primary-700 dark:text-primary-300' />
-              <span className='font-medium leading-6 text-gray-900 dark:text-gray-100'>{signal.label}</span>
+              <dt className='text-xs font-semibold uppercase tracking-[0.12em] text-primary-800 dark:text-primary-200'>
+                {fact.label}
+              </dt>
+              <dd className='mt-1.5 font-medium leading-6 text-gray-900 dark:text-gray-100'>{fact.value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </aside>
     </section>
   )
